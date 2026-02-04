@@ -1,4 +1,4 @@
-# 🚀 Datos Vitaminados - Gestor de Datos Universal (Vanilla JS)
+# 🚀 Vitaminar Datos - visualizador de Datos Universal (Vanilla JS)
 
 Una solución ligera, modular y sin dependencias para añadir **Ordenación**, **Filtrado** y **Paginación** a cualquier conjunto de datos HTML.
 
@@ -13,7 +13,7 @@ Funciona perfectamente con:
 
 *   **Zero Dependencias:** Escrito en Vanilla JavaScript moderno (ES Modules). No requiere React, jQuery ni librerías externas.
 *   **Polimorfismo:** Una sola función (`vitaminarDatos`) detecta automáticamente si estás usando una tabla o un grid y adapta su comportamiento.
-*   **Paginación Binaria Visual:** Navegación optimizada para grandes volúmenes de datos. Muestra enlaces al inicio, final, vecinos y **puntos medios** para saltar rápidamente (ej: `1 ... 75 ... 150`).
+*   **Paginación:** Navegación optimizada para grandes volúmenes de datos. Muestra enlaces al inicio, final, vecinos y permite saltar rápidamente a cualquier página. Puedes indicar el número de elementos por página en cualquier momento.
 *   **Filtrado en Tiempo Real:** Búsqueda con *anti-rebote* (debounce) para no saturar el navegador.
 *   **Ordenación Inteligente:** Detecta automáticamente si una columna contiene números, precios (moneda) o texto para ordenar correctamente (ej: `10` va después de `2`, no de `1`).
 *   **Alto Rendimiento:** Usa `DocumentFragment` y Delegación de Eventos para manipular el DOM de forma eficiente.
