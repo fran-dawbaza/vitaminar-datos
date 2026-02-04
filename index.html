@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Masiva Universal Vitaminada</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f0f2f5; color: #333; }
+        h2 { border-left: 5px solid #007bff; padding-left: 10px; margin-top: 40px; background: #fff; padding: 10px; border-radius: 0 4px 4px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        th, td { border-bottom: 1px solid #eee; padding: 12px; text-align: left; }
+        th { background: #343a40; color: white; }
+        tr:hover { background: #f8f9fa; }
+
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .tarjeta { 
+            background: white; padding: 15px; border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #fff;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .tarjeta:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: #bce0fd; }
+
+        .lista-bonita { list-style: none; padding: 0; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; }
+        .lista-bonita li { padding: 12px 20px; border-bottom: 1px solid #f0f0f0; transition: background 0.1s; }
+        .lista-bonita li:last-child { border-bottom: none; }
+        .lista-bonita li:hover { background: #fbfbfb; }
+    </style>
+</head>
+<body>
+
+    <h1>Prueba de Carga Masiva (3000 items por sección)</h1>
+    <p>Con input datalist para items por página (valida positivos), paginación inteligente y fix moneda.</p>
+
+    <!-- 1. TABLA -->
+    <h2>1. Tabla de Datos</h2>
+    <table id="miTabla">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Precio</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <!-- 2. GRID -->
+    <h2>2. Grid de Productos (Divs)</h2>
+    <div id="miGrid" class="grid-layout"></div>
+
+    <!-- 3. LISTA -->
+    <h2>3. Lista Simple (UL)</h2>
+    <ul id="miLista" class="lista-bonita"></ul>
+
+    <script type="module">
+        import { vitaminarDatos } from './vitaminar-datos.js';
+        import { generarDatosPrueba } from './generador-datos.js';
+
+        // --- PASO 1: GENERAR CONTENIDO ---
+        generarDatosPrueba('miTabla', 3000);
+        generarDatosPrueba('miGrid', 3000);
+        generarDatosPrueba('miLista', 3000);
+
+        // --- PASO 2: INICIALIZAR EL GESTOR ---
+
+        // Tabla: Personalizamos las cantidades del datalist
+        vitaminarDatos('miTabla', { 
+            itemsPorPagina: 10,
+            cantidadesPagina: [5, 10, 25, 50, 100], 
+        });
+
+        // Grid
+        vitaminarDatos('miGrid', { 
+            itemsPorPagina: 8,
+            cantidadesPagina: [4, 8, 16, 32, 64], // Sugerencias múltiplos de 4
+            selectorItems: '.tarjeta',
+            camposOrden: [
+                { clave: 'precio', etiqueta: 'Precio' },
+                { clave: 'nombre', etiqueta: 'Nombre' },
+                { clave: 'categoria', etiqueta: 'Categoría' }
+            ]
+        });
+
+        // Lista
+        vitaminarDatos('miLista', { 
+            itemsPorPagina: 5,
+            selectorItems: 'li',
+            camposOrden: [
+                { clave: 'nombre', etiqueta: 'Nombre' },
+                { clave: 'precio', etiqueta: 'Precio' }
+            ]
+        });
+
+    </script>
+</body>
+</html>
