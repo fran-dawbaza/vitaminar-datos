@@ -50,7 +50,7 @@ Para las tablas es automático. Solo asegúrate de tener un `<thead>` y un `<tbo
 </table>
 
 <script type="module">
-  import { gestionarDatos } from './vitaminar-datos.js';
+  import { vitaminarDatos } from './vitaminar-datos.js';
   
   // ¡Listo! Magia aplicada
   vitaminarDatos('miTablaUsuarios');
@@ -143,19 +143,6 @@ Puedes sobrescribir estos estilos en tu propio CSS usando las clases:
 *   `.gd-paginacion button`: Botones de número de página.
 *   `.gd-paginacion button.activo`: Página actual.
 
-## 🚀 Rendimiento y Detalles Técnicos
-
-1.  **Manipulación del DOM:** Usa `DocumentFragment` para insertar filas. Al cambiar de página, saca los elementos del DOM (no los oculta con CSS), lo que mantiene la memoria baja y el renderizado rápido.
-2.  **Delegación de Eventos:** Usa un solo `EventListener` para toda la barra de paginación, en lugar de uno por botón.
-3.  **Ordenación Natural:** Utiliza `localeCompare` con la opción `{numeric: true}`. Esto asegura que "Item 10" aparezca después de "Item 2" y no después de "Item 1".
-
-## 📄 Licencia
-
-Este proyecto está bajo la Licencia MIT - siéntete libre de usarlo en proyectos personales o comerciales.
-
-
-
-
 
 ## 🎨 Personalización de Estilos (CSS)
 
@@ -210,12 +197,21 @@ th.gd-asc::after { content: '▲'; position: absolute; right: 5px; }
 th.gd-desc::after { content: '▼'; position: absolute; right: 5px; }
 ```
 
+
+## 🚀 Rendimiento y Detalles Técnicos
+
+1.  **Manipulación del DOM:** Usa `DocumentFragment` para insertar filas. Al cambiar de página, saca los elementos del DOM (no los oculta con CSS), lo que mantiene la memoria baja y el renderizado rápido.
+2.  **Delegación de Eventos:** Usa un solo `EventListener` para toda la barra de paginación, en lugar de uno por botón.
+3.  **Ordenación Natural:** Utiliza `localeCompare` con la opción `{numeric: true}`. Esto asegura que "Item 10" aparezca después de "Item 2" y no después de "Item 1".
+
+
 ## 💡 Consejos Pro
 
 *   **Moneda Europea:** El script detecta automáticamente precios como `1.250,50 €` y los ordena numéricamente de forma correcta.
 *   **Mejor Rendimiento:** Para tablas muy grandes, añade el atributo `data-valor="1250.50"` en tus `<td>` numéricos. El script priorizará este valor sobre el texto visible, haciendo la ordenación más rápida y precisa.
 *   **UX del Datalist:** El campo de "Items por página" se vacía automáticamente al hacer clic para mostrarte todas las opciones disponibles. Si sales sin elegir nada, restaura el valor anterior.
 
----
-Licencia MIT. ¡Úsalo libremente!
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT - siéntete libre de usarlo en proyectos personales o comerciales.
 ```
