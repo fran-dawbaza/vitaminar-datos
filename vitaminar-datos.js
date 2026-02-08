@@ -33,11 +33,12 @@ export function vitaminarDatos(objetivo, opciones = {}) {
 function iniciarInstancia(contenedor, opciones) {
     
     // Generar ID único
-    if (!contenedor.id) contenedor.id = 'gd-' + Math.random().toString(36).substring(2, 9);
+    if (!contenedor.id) contenedor.id = 'vd-' + Math.random().toString(36).substring(2, 9);
     const idUnico = contenedor.id;
 
-    if (contenedor.dataset.gdInit) return; 
-    contenedor.dataset.gdInit = "true";
+    // Sólo se iniciará este contenedor una vez
+    if (contenedor.dataset.vdIniciado) return; 
+    contenedor.dataset.vdIniciado = "true";
 
     const esTabla = contenedor.tagName === 'TABLE';
     
@@ -74,20 +75,36 @@ function iniciarInstancia(contenedor, opciones) {
         contenedorItems = contenedor; 
     }
 
-    // Anti-FOUC (Flash of Unstyled Content)
+    // Anti-FOUC  (Flash of Unstyled Content)
     contenedorItems.style.opacity = '0';
     contenedorItems.style.transition = 'opacity 0.2s ease-in-out';
 
-    const antiRebote = (fn, ms) => {
-        let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+    // Anti-rebote o debounce
+    const antiRebote = (callBack, ms) => {
+        let t; 
+        return (...args) => { 
+            if (t) clearTimeout(t); 
+            t = setTimeout(callBack, ms, ...args);
+        };
     };
+    // filtrarConEspera no se ejecutará antes del tiempo de espera
+    const filtrarConEspera = antiRebote(
+                                    filtro => filtrar(filtro),
+                                    config.tiempoEspera
+                            );
+
 
     // Carga inicial de elementos
     if (esTabla) {
-        estado.todosLosItems = Array.from(contenedorItems.querySelectorAll('tr'));
+        // En tablas, rows ya nos da las filas directas del tbody
+        estado.todosLosItems = Array.from(contenedorItems.rows);
     } else {
-        const seleccion = contenedor.querySelectorAll(config.selectorItems);
-        estado.todosLosItems = Array.from(seleccion).filter(el => contenedorItems.contains(el));
+        // En grids/listas, cogemos hijos directos que cumplan TU selector
+        estado.todosLosItems = Array
+                                .from(contenedorItems.children)
+                                .filter(
+                                    el => el.matches(config.selectorItems)
+                                );
     }
     
     estado.itemsFiltrados = [...estado.todosLosItems];
@@ -108,21 +125,21 @@ function iniciarInstancia(contenedor, opciones) {
     // --- CONTROLES SUPERIORES ---
     function crearControlesSuperiores() {
         const divTop = document.createElement('div');
-        divTop.className = 'gd-panel-top';
+        divTop.className = 'vd-panel-top';
 
         // 1. Buscador
         const inputBuscar = document.createElement('input');
         inputBuscar.type = 'text';
         inputBuscar.placeholder = 'Buscar...';
-        inputBuscar.className = 'gd-input';
+        inputBuscar.className = 'vd-input';
         inputBuscar.setAttribute('aria-label', 'Filtrar resultados');
-        inputBuscar.addEventListener('input', antiRebote((e) => filtrar(e.target.value), config.tiempoEspera));
+        inputBuscar.addEventListener('input', e=>filtrarConEspera(e.target.value));
 
         divTop.append(inputBuscar);
 
         // 2. Cantidad por página (Datalist mejorado)
-        const wrapperCant = document.createElement('div');
-        wrapperCant.className = 'gd-wrapper-cant';
+        const cantidadPPagina = document.createElement('div');
+        cantidadPPagina.className = 'vd-cantidad';
         
         const idDatalist = `${idUnico}-list-cant`;
         
@@ -130,7 +147,7 @@ function iniciarInstancia(contenedor, opciones) {
         inputCant.type = 'number';
         inputCant.min = '1';
         inputCant.value = estado.itemsPorPagina;
-        inputCant.className = 'gd-input-num';
+        inputCant.className = 'vd-input-num';
         inputCant.setAttribute('list', idDatalist);
         inputCant.setAttribute('aria-label', 'Cantidad de items por página');
         inputCant.title = "Items por página";
@@ -182,13 +199,13 @@ function iniciarInstancia(contenedor, opciones) {
             }
         });
 
-        wrapperCant.append(inputCant, datalist);
-        divTop.append(wrapperCant);
+        cantidadPPagina.append(inputCant, datalist);
+        divTop.append(cantidadPPagina);
 
         // 3. Orden (Solo Grid/Lista)
         if (!esTabla && config.camposOrden.length > 0) {
             const selectOrden = document.createElement('select');
-            selectOrden.className = 'gd-select';
+            selectOrden.className = 'vd-select';
             selectOrden.setAttribute('aria-label', 'Ordenar por');
             selectOrden.innerHTML = '<option value="">Ordenar por...</option>';
             config.camposOrden.forEach(c => {
@@ -213,10 +230,10 @@ function iniciarInstancia(contenedor, opciones) {
     function crearControlesInferiores() {
         const divBot = document.createElement('div');
         divBot.id = `${idUnico}-paginacion`;
-        divBot.className = 'gd-panel-bottom';
+        divBot.className = 'vd-panel-bottom';
         divBot.innerHTML = `
-            <span class="gd-info"></span>
-            <div class="gd-paginacion-controls"></div>
+            <span class="vd-info"></span>
+            <div class="vd-paginacion-controls"></div>
         `;
 
         // Delegación de eventos (Botones)
@@ -242,7 +259,7 @@ function iniciarInstancia(contenedor, opciones) {
 
         // Delegación de eventos (Select Página)
         divBot.addEventListener('change', (e) => {
-            if (e.target.classList.contains('gd-page-select')) {
+            if (e.target.classList.contains('vd-page-select')) {
                 const nuevaPag = parseInt(e.target.value);
                 if (nuevaPag !== estado.paginaActual) {
                     estado.paginaActual = nuevaPag;
@@ -274,7 +291,7 @@ function iniciarInstancia(contenedor, opciones) {
     function configurarCabecerasTabla() {
         const cabeceras = contenedor.querySelectorAll('thead th');
         cabeceras.forEach((th, idx) => {
-            th.classList.add('gd-ordenable');
+            th.classList.add('vd-ordenable');
             th.addEventListener('click', () => {
                 if (estado.ordenActual === idx) {
                     estado.direccion = estado.direccion === 'asc' ? 'desc' : 'asc';
@@ -283,8 +300,8 @@ function iniciarInstancia(contenedor, opciones) {
                     estado.direccion = 'asc'; 
                 }
                 
-                cabeceras.forEach(t => t.classList.remove('gd-asc', 'gd-desc'));
-                th.classList.add(estado.direccion === 'asc' ? 'gd-asc' : 'gd-desc');
+                cabeceras.forEach(t => t.classList.remove('vd-asc', 'vd-desc'));
+                th.classList.add(estado.direccion === 'asc' ? 'vd-asc' : 'vd-desc');
                 
                 ordenarPorColumnaTabla();
                 renderizarItems();
@@ -339,27 +356,40 @@ function iniciarInstancia(contenedor, opciones) {
     }
 
     function renderizarItems() {
-        estado.todosLosItems.forEach(item => item.remove());
+    // 1. Ocultamos el contenedor momentáneamente (reseteamos la animación)
+    // Esto es necesario para que el navegador detecte el cambio de 0 a 1 después
+    contenedorItems.style.opacity = '0';
+    contenedorItems.style.transition = 'none'; 
+
+    // 2. Calculamos los datos
+    const inicio = (estado.paginaActual - 1) * estado.itemsPorPagina;
+    const visibles = estado.itemsFiltrados.slice(inicio, inicio + estado.itemsPorPagina);
+    
+    // 3. ACTUALIZACIÓN ATÓMICA DEL DOM (La parte optimizada)
+    if (visibles.length === 0) {
+        const vacio = document.createElement(esTabla ? 'tr' : 'div');
+        vacio.className = 'gd-sin-resultados';
         
-        const inicio = (estado.paginaActual - 1) * estado.itemsPorPagina;
-        const visibles = estado.itemsFiltrados.slice(inicio, inicio + estado.itemsPorPagina);
-        
-        const frag = document.createDocumentFragment();
-        if (visibles.length === 0) {
-            const vacio = document.createElement(esTabla ? 'tr' : 'div');
-            vacio.className = 'gd-sin-resultados';
-            if (esTabla) vacio.innerHTML = '<td colspan="100%">Sin resultados coincidentes</td>';
-            else vacio.textContent = "Sin resultados coincidentes";
-            frag.append(vacio);
+        if (esTabla) {
+            vacio.innerHTML = '<td colspan="100%" style="text-align:center; padding:20px;">Sin resultados</td>';
         } else {
-            frag.append(...visibles);
+            vacio.textContent = "Sin resultados";
+            vacio.style.textAlign = 'center';
+            vacio.style.padding = '20px';
+            vacio.style.width = '100%';
         }
         
-        contenedorItems.append(frag);
-        
-        requestAnimationFrame(() => {
-            contenedorItems.style.opacity = '1';
-        });
+        contenedorItems.replaceChildren(vacio);
+    } else {
+        // Usamos spread (...) para insertar todos los nodos de golpe
+        contenedorItems.replaceChildren(...visibles);
+    }
+    
+    // 4. ANIMACIÓN 
+    // Forzamos reflow al preguntar por la altura, el estado actual (opacidad 0)
+    void contenedorItems.offsetHeight;
+    contenedorItems.style.transition = 'opacity 0.2s ease-in-out';
+    contenedorItems.style.opacity = '1';
     }
 
     function actualizarPaginacion() {
@@ -373,10 +403,10 @@ function iniciarInstancia(contenedor, opciones) {
         // Info Text
         const inicio = totalItems ? ((actual - 1) * estado.itemsPorPagina) + 1 : 0;
         const fin = Math.min(inicio + estado.itemsPorPagina - 1, totalItems);
-        div.querySelector('.gd-info').textContent = `${inicio}-${fin} de ${totalItems} items`;
+        div.querySelector('.vd-info').textContent = `${inicio}-${fin} de ${totalItems} items`;
 
         // Controles
-        const contenedorControles = div.querySelector('.gd-paginacion-controls');
+        const contenedorControles = div.querySelector('.vd-paginacion-controls');
         contenedorControles.innerHTML = '';
         
         const frag = document.createDocumentFragment();
@@ -387,7 +417,8 @@ function iniciarInstancia(contenedor, opciones) {
             b.dataset.accion = accion;
             b.disabled = disabled;
             b.title = title;
-            b.className = 'gd-btn-pag';
+            b.setAttribute('aria-label', title)
+            b.className = 'vd-btn-pag';
             return b;
         };
 
@@ -395,11 +426,11 @@ function iniciarInstancia(contenedor, opciones) {
         frag.append(crearBtn('&lsaquo;', 'prev', actual === 1, 'Página anterior'));
 
         const spanSelect = document.createElement('span');
-        spanSelect.className = 'gd-page-selector-group';
-        spanSelect.appendChild(document.createTextNode('Página '));
+        spanSelect.className = 'vd-page-selector-group';
+        spanSelect.append('Página ');
         
         const select = document.createElement('select');
-        select.className = 'gd-page-select';
+        select.className = 'vd-page-select';
         select.setAttribute('aria-label', 'Seleccionar página');
         
         const optFrag = document.createDocumentFragment();
@@ -412,7 +443,7 @@ function iniciarInstancia(contenedor, opciones) {
         }
         select.append(optFrag);
         spanSelect.append(select);
-        spanSelect.appendChild(document.createTextNode(` de ${totalPags}`));
+        spanSelect.append(` de ${totalPags}`);
         
         frag.append(spanSelect);
 
@@ -423,51 +454,51 @@ function iniciarInstancia(contenedor, opciones) {
     }
 
     function inyectarEstilos() {
-        if (document.getElementById('gd-estilos')) return;
+        if (document.getElementById('vd-estilos')) return;
         const css = `
-            .gd-panel-top { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; flex-wrap: wrap; }
-            .gd-panel-bottom { 
+            .vd-panel-top { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; flex-wrap: wrap; }
+            .vd-panel-bottom { 
                 display: flex; justify-content: space-between; align-items: center; 
                 margin-top: 15px; flex-wrap: wrap; gap: 10px; 
                 font-family: system-ui, -apple-system, sans-serif; font-size: 0.9em; 
                 background: #f8f9fa; padding: 10px; border-radius: 6px; border: 1px solid #eee;
             }
-            .gd-input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; flex-grow: 1; outline: none; transition: border 0.2s; min-width: 150px; }
-            .gd-input:focus { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.1); }
+            .vd-input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; flex-grow: 1; outline: none; transition: border 0.2s; min-width: 150px; }
+            .vd-input:focus { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.1); }
             
-            .gd-wrapper-cant { position: relative; display: flex; align-items: center; }
-            .gd-input-num { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 70px; text-align: center; }
-            .gd-input-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-            .gd-input-num { -moz-appearance: textfield; }
+            .vd-cantidad { position: relative; display: flex; align-items: center; }
+            .vd-input-num { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 70px; text-align: center; }
+            .vd-input-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+            .vd-input-num { -moz-appearance: textfield; }
 
-            .gd-select { padding: 8px 25px 8px 10px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer; }
+            .vd-select { padding: 8px 25px 8px 10px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer; }
             
-            .gd-paginacion-controls { display: flex; align-items: center; gap: 5px; }
-            .gd-btn-pag { 
+            .vd-paginacion-controls { display: flex; align-items: center; gap: 5px; }
+            .vd-btn-pag { 
                 padding: 5px 10px; border: 1px solid #ddd; background: white; 
                 cursor: pointer; border-radius: 4px; min-width: 32px; 
                 color: #555; font-weight: bold; font-size: 1.1em; line-height: 1; transition: all 0.2s;
             }
-            .gd-btn-pag:hover:not(:disabled) { background: #e9ecef; border-color: #adb5bd; color: #333; }
-            .gd-btn-pag:disabled { color: #ccc; cursor: default; background: #fdfdfd; border-color: #eee; }
+            .vd-btn-pag:hover:not(:disabled) { background: #e9ecef; border-color: #adb5bd; color: #333; }
+            .vd-btn-pag:disabled { color: #ccc; cursor: default; background: #fdfdfd; border-color: #eee; }
 
-            .gd-page-selector-group { display: flex; align-items: center; gap: 8px; margin: 0 10px; color: #555; }
-            .gd-page-select { padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-weight: 600; color: #333; cursor: pointer; }
+            .vd-page-selector-group { display: flex; align-items: center; gap: 8px; margin: 0 10px; color: #555; }
+            .vd-page-select { padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-weight: 600; color: #333; cursor: pointer; }
 
-            .gd-sin-resultados { width: 100%; text-align: center; padding: 30px; color: #777; font-style: italic; background: #fafafa; border-radius: 4px; border: 1px dashed #ddd; }
-            th.gd-ordenable { cursor: pointer; padding-right: 20px; position: relative; user-select: none; transition: background 0.1s; }
-            th.gd-ordenable:hover { background: rgba(0,0,0,0.05); }
-            th.gd-asc::after { content: '▲'; position: absolute; right: 8px; opacity: 0.7; font-size: 0.8em; }
-            th.gd-desc::after { content: '▼'; position: absolute; right: 8px; opacity: 0.7; font-size: 0.8em; }
+            .vd-sin-resultados { width: 100%; text-align: center; padding: 30px; color: #777; font-style: italic; background: #fafafa; border-radius: 4px; border: 1px dashed #ddd; }
+            th.vd-ordenable { cursor: pointer; padding-right: 20px; position: relative; user-select: none; transition: background 0.1s; }
+            th.vd-ordenable:hover { background: rgba(0,0,0,0.05); }
+            th.vd-asc::after { content: '▲'; position: absolute; right: 8px; opacity: 0.7; font-size: 0.8em; }
+            th.vd-desc::after { content: '▼'; position: absolute; right: 8px; opacity: 0.7; font-size: 0.8em; }
             
             @media (max-width: 600px) { 
-                .gd-panel-top { flex-direction: column; align-items: stretch; }
-                .gd-panel-bottom { flex-direction: column; gap: 15px; }
-                .gd-input-num { width: 100%; }
+                .vd-panel-top { flex-direction: column; align-items: stretch; }
+                .vd-panel-bottom { flex-direction: column; gap: 15px; }
+                .vd-input-num { width: 100%; }
             }
         `;
         const style = document.createElement('style');
-        style.id = 'gd-estilos';
+        style.id = 'vd-estilos';
         style.textContent = css;
         document.head.append(style);
     }
