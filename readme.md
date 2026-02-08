@@ -21,7 +21,7 @@ Funciona perfectamente con:
 
 ## 📦 Instalación
 
-Simplemente descarga el archivo `vitaminar-datos.js` e impórtalo en tu proyecto HTML como un módulo.
+Simplemente descarga el archivo `vitaminar-datos.js` o su versión minimizada (`vitaminar-datos-min.js`) e impórtalo en tu proyecto HTML como un módulo.
 
 ```html
 <script type="module">
@@ -136,12 +136,12 @@ generarDatosPrueba('miGrid', 3000);
 
 ## 🎨 Estilos
 
-El script inyecta automáticamente una hoja de estilos mínima y funcional en el `<head>` del documento (`id="gd-estilos"`).
+El script inyecta automáticamente una hoja de estilos mínima y funcional en el `<head>` del documento (`id="vd-estilos"`).
 Puedes sobrescribir estos estilos en tu propio CSS usando las clases:
-*   `.gd-panel-top`: Contenedor del buscador y filtros.
-*   `.gd-panel-bottom`: Contenedor de la paginación.
-*   `.gd-paginacion button`: Botones de número de página.
-*   `.gd-paginacion button.activo`: Página actual.
+*   `.vd-panel-top`: Contenedor del buscador y filtros.
+*   `.vd-panel-bottom`: Contenedor de la paginación.
+*   `.vd-paginacion button`: Botones de número de página.
+*   `.vd-paginacion button.activo`: Página actual.
 
 
 ## 🎨 Personalización de Estilos (CSS)
@@ -157,44 +157,44 @@ Copia y pega esto en tu hoja de estilos y modifícalo a tu gusto:
 
 ```css
 /* --- Contenedor Superior (Buscador y Filtros) --- */
-.gd-panel-top { 
+.vd-panel-top { 
     display: flex; gap: 10px; margin-bottom: 20px; 
 }
-.gd-input { 
+.vd-input { 
     padding: 10px; border: 1px solid #ccc; flex-grow: 1; 
 }
-.gd-wrapper-cant {
+.vd-cantidad {
     /* Contenedor del input de cantidad */
     display: flex; align-items: center;
 }
-.gd-input-num {
+.vd-input-num {
     padding: 10px; width: 80px; text-align: center;
 }
 
 /* --- Contenedor Inferior (Paginación) --- */
-.gd-panel-bottom {
+.vd-panel-bottom {
     display: flex; justify-content: space-between; 
     margin-top: 20px; padding: 10px; background: #f9f9f9;
 }
 
 /* --- Botones de Paginación (<< < > >>) --- */
-.gd-btn-pag {
+.vd-btn-pag {
     padding: 5px 12px;
     background: white;
     border: 1px solid #ddd;
     cursor: pointer;
 }
-.gd-btn-pag:hover { background: #eee; }
-.gd-btn-pag:disabled { opacity: 0.5; cursor: default; }
+.vd-btn-pag:hover { background: #eee; }
+.vd-btn-pag:disabled { opacity: 0.5; cursor: default; }
 
 /* --- Select de Página (Página X de Y) --- */
-.gd-page-selector-group { margin: 0 10px; }
-.gd-page-select { padding: 5px; font-weight: bold; }
+.vd-page-selector-group { margin: 0 10px; }
+.vd-page-select { padding: 5px; font-weight: bold; }
 
 /* --- Tablas: Flechas de ordenación --- */
-th.gd-ordenable { cursor: pointer; position: relative; padding-right: 20px; }
-th.gd-asc::after { content: '▲'; position: absolute; right: 5px; }
-th.gd-desc::after { content: '▼'; position: absolute; right: 5px; }
+th.vd-ordenable { cursor: pointer; position: relative; padding-right: 20px; }
+th.vd-asc::after { content: '▲'; position: absolute; right: 5px; }
+th.vd-desc::after { content: '▼'; position: absolute; right: 5px; }
 ```
 
 
